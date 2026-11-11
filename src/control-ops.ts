@@ -33,10 +33,10 @@ export const OperationSchema=z.discriminatedUnion('type',[
 export const OperationsSchema=z.array(OperationSchema).min(1).max(100);
 export type Operation=z.infer<typeof OperationSchema>;
 
-function requireIds(p:Project,ids:string[]){if(new Set(ids).size!==ids.length)throw Error('ID schermo duplicati.');for(const id of ids)if(!p.screens.some(s=>s.id===id))throw Error(`Schermo non trovato: ${id}`);}
+function requireIds(p:Project,ids:string[]){if(new Set(ids).size!==ids.length)throw Error('Duplicate screen IDs.');for(const id of ids)if(!p.screens.some(s=>s.id===id))throw Error(`Screen not found: ${id}`);}
 function updateScreen(p:Project,s:Screen,changes:z.infer<typeof ScreenPatchSchema>):Screen{
-  if(s.locked&&['x','y','z'].some(k=>k in changes&&(changes as Record<string,unknown>)[k]!==s[k as 'x'|'y'|'z']))throw Error('La posizione dello schermo è bloccata.');
-  const source=p.sources.find(src=>src.id===(changes.source??s.source));if(!source)throw Error('Sorgente assegnata inesistente.');
+  if(s.locked&&['x','y','z'].some(k=>k in changes&&(changes as Record<string,unknown>)[k]!==s[k as 'x'|'y'|'z']))throw Error('The screen position is locked.');
+  const source=p.sources.find(src=>src.id===(changes.source??s.source));if(!source)throw Error('The assigned source does not exist.');
   return {...s,...changes,...(['width','height','pixelsW','pixelsH'].some(k=>k in changes)?{panelAssembly:undefined}:{}),crop:clampCrop({...s.crop,...changes.crop},source)};
 }
 export function applyOperations(project:Project,input:unknown):Project{
@@ -45,13 +45,13 @@ export function applyOperations(project:Project,input:unknown):Project{
     case 'add_objects':p={...p,objects:[...(p.objects??[]),...op.objects.map((def,i)=>({...newObject(def.kind,(p.objects?.length??0)+i),...def}))]};break;
     case 'add_dj_booth':p={...p,objects:[...(p.objects??[]),...djBooth()]};break;
     case 'update_objects':{
-      for(const id of op.updates.map(u=>u.id))if(!(p.objects??[]).some(o=>o.id===id))throw Error(`Oggetto non trovato: ${id}`);
-      if(new Set(op.updates.map(u=>u.id)).size!==op.updates.length)throw Error('ID oggetto duplicati.');
+      for(const id of op.updates.map(u=>u.id))if(!(p.objects??[]).some(o=>o.id===id))throw Error(`Object not found: ${id}`);
+      if(new Set(op.updates.map(u=>u.id)).size!==op.updates.length)throw Error('Duplicate object IDs.');
       const updates=new Map(op.updates.map(u=>[u.id,u.changes]));p={...p,objects:(p.objects??[]).map(o=>updates.has(o.id)?{...o,...updates.get(o.id)}:o)};break;
     }
     case 'remove_objects':case 'translate_objects':{
-      if(new Set(op.ids).size!==op.ids.length)throw Error('ID oggetto duplicati.');
-      for(const id of op.ids)if(!(p.objects??[]).some(o=>o.id===id))throw Error(`Oggetto non trovato: ${id}`);
+      if(new Set(op.ids).size!==op.ids.length)throw Error('Duplicate object IDs.');
+      for(const id of op.ids)if(!(p.objects??[]).some(o=>o.id===id))throw Error(`Object not found: ${id}`);
       p={...p,objects:op.type==='remove_objects'?(p.objects??[]).filter(o=>!op.ids.includes(o.id)):(p.objects??[]).map(o=>op.ids.includes(o.id)?{...o,x:o.x+op.dx,y:o.y+op.dy,z:o.z+op.dz}:o)};break;
     }
     case 'update_screens':{
@@ -63,20 +63,20 @@ export function applyOperations(project:Project,input:unknown):Project{
       p={...p,screens:[...p.screens,...added]};break;
     }
     case 'remove_screens':requireIds(p,op.ids);p={...p,screens:p.screens.filter(s=>!op.ids.includes(s.id))};break;
-    case 'translate_screens':requireIds(p,op.ids);if(p.screens.some(s=>op.ids.includes(s.id)&&s.locked)&&(op.dx||op.dy||op.dz))throw Error('Sblocca la posizione degli schermi prima di spostarli.');p={...p,screens:p.screens.map(s=>op.ids.includes(s.id)?{...s,x:s.x+op.dx,y:s.y+op.dy,z:s.z+op.dz}:s)};break;
+    case 'translate_screens':requireIds(p,op.ids);if(p.screens.some(s=>op.ids.includes(s.id)&&s.locked)&&(op.dx||op.dy||op.dz))throw Error('Unlock the screens before moving them.');p={...p,screens:p.screens.map(s=>op.ids.includes(s.id)?{...s,x:s.x+op.dx,y:s.y+op.dy,z:s.z+op.dz}:s)};break;
     case 'group_screens':{
-      requireIds(p,op.ids);if(p.screens.some(s=>s.group===op.name))throw Error('Esiste già un gruppo con questo nome. Usa update_screens per aggiungere membri a un gruppo esistente.');
+      requireIds(p,op.ids);if(p.screens.some(s=>s.group===op.name))throw Error('A group with this name already exists. Use update_screens to add members to it.');
       p={...p,screens:p.screens.map(s=>op.ids.includes(s.id)?{...s,group:op.name}:s)};break;
     }
     case 'rename_group':p=renameGroup(p,op.name,op.new_name);break;
     case 'ungroup_screens':requireIds(p,op.ids);p={...p,screens:p.screens.map(s=>op.ids.includes(s.id)?{...s,group:''}:s)};break;
     case 'pack_mapping':{
-      requireIds(p,op.ids);const source=p.sources.find(s=>s.id===op.source_id);if(!source)throw Error('Sorgente non trovata.');
+      requireIds(p,op.ids);const source=p.sources.find(s=>s.id===op.source_id);if(!source)throw Error('Source not found.');
       p={...p,screens:packScreens(p.screens,op.ids,source)};break;
     }
     case 'add_ndi_source':{
       if(p.sources.some(s=>s.kind==='ndi'&&s.name===op.name))break;
-      if(p.sources.filter(s=>s.kind==='ndi').length>=4)throw Error('Massimo quattro sorgenti NDI contemporanee.');
+      if(p.sources.filter(s=>s.kind==='ndi').length>=4)throw Error('Up to four NDI sources are supported at once.');
       p={...p,sources:[...p.sources,{id:`ndi:${op.name}`,name:op.name,kind:'ndi',width:op.width,height:op.height}]};break;
     }
     case 'rename_project':p={...p,name:op.name};break;

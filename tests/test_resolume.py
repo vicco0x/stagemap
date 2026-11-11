@@ -25,5 +25,5 @@ class ResolumeTests(unittest.TestCase):
     def test_internal_warp_is_flagged(self):
         warp='<Warper><BezierWarper controlWidth="3" controlHeight="3"><vertices>'+''.join(f'<v x="{x}" y="{y}"/>' for x,y in [(0,256),(0,128),(0,0),(64,256),(80,128),(64,0),(128,256),(128,128),(128,0)])+'</vertices></BezierWarper></Warper>'
         s=parse_preset(XML.replace('</Slice>',warp+'</Slice>'))['outputs'][0]['slices'][0]
-        self.assertIn('deformato',s['warning'])
+        self.assertIn('Warped slice',s['warning'])
 if __name__=='__main__':unittest.main()

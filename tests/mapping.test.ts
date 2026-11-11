@@ -10,15 +10,15 @@ test('cropping contains edits within source pixel bounds',()=>{const src=initial
 test('project round trip retains physical layout independently of crops',()=>{const p=initialProject();p.screens[0].yaw=25;p.screens[0].z=-3;p.screens[0].crop.x=400;assert.deepEqual(parseProject(JSON.stringify(p)),p);});
 test('malformed project is rejected before replacing current project',()=>{const p=initialProject();p.screens[0].source='missing';assert.throws(()=>parseProject(JSON.stringify(p)));const p2=initialProject();p2.screens[1].id=p2.screens[0].id;assert.throws(()=>parseProject(JSON.stringify(p2)));});
 test('renaming changes every member together, preserving every other project field',()=>{
-  const p=initialProject();p.screens[2].group='Altro';
-  const next=renameGroup(p,'Colonne','  Wall principale  ');
-  assert.equal(next.screens[0].group,'Wall principale');assert.equal(next.screens[1].group,'Wall principale');assert.equal(next.screens[2].group,'Altro');
+  const p=initialProject();p.screens[2].group='Other';
+  const next=renameGroup(p,'Columns','  Wall principale  ');
+  assert.equal(next.screens[0].group,'Wall principale');assert.equal(next.screens[1].group,'Wall principale');assert.equal(next.screens[2].group,'Other');
   assert.deepEqual(next.sources,p.sources);assert.equal(next.name,p.name);
   next.screens.forEach((screen,i)=>assert.deepEqual({...screen,group:p.screens[i].group},p.screens[i]));
-  assert.equal(p.screens[0].group,'Colonne');assert.equal(renameGroup(p,'Colonne','Colonne'),p);
+  assert.equal(p.screens[0].group,'Columns');assert.equal(renameGroup(p,'Columns','Columns'),p);
 });
 test('blank and duplicate group names do not split or merge groups',()=>{
-  const p=initialProject();p.screens[2].group='Altro';const before=structuredClone(p);
-  assert.throws(()=>renameGroup(p,'Colonne','  '));assert.throws(()=>renameGroup(p,'Colonne','Altro'));assert.throws(()=>renameGroup(p,'Sconosciuto','Nuovo'));
+  const p=initialProject();p.screens[2].group='Other';const before=structuredClone(p);
+  assert.throws(()=>renameGroup(p,'Columns','  '));assert.throws(()=>renameGroup(p,'Columns','Other'));assert.throws(()=>renameGroup(p,'Unknown','New'));
   assert.deepEqual(p,before);
 });

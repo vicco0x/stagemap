@@ -17,7 +17,7 @@ export class MediaBank {
       ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
       for(let i=0;i<15;i++){ctx.beginPath();for(let x=-20;x<=w+20;x+=8){const y=h*.5+Math.sin(x/w*5.5+time*.00028+i*.16)*h*.22+(i-7)*22;x===-20?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.lineWidth=9;ctx.strokeStyle=`rgba(18,23,42,${.35+i*.022})`;ctx.stroke();}ctx.restore();
       ctx.strokeStyle='#ffffff28';ctx.lineWidth=1;for(let x=0;x<=w;x+=w/12){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=0;y<=h;y+=h/6){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
-      ctx.fillStyle='#fff';ctx.font='600 19px ui-monospace, monospace';ctx.fillText('STAGEMAP / TEST SIGNAL',24,36);ctx.font='14px ui-monospace, monospace';ctx.fillText(`${s.width} × ${s.height}     •     PATTERN DI PROVA`,24,h-25);
+      ctx.fillStyle='#fff';ctx.font='600 19px ui-monospace, monospace';ctx.fillText('STAGEMAP / TEST SIGNAL',24,36);ctx.font='14px ui-monospace, monospace';ctx.fillText(`${s.width} × ${s.height}     •     TEST PATTERN`,24,h-25);
       for(let i=0;i<3;i++){ctx.fillStyle='#ffffffba';ctx.font='500 56px ui-monospace, monospace';ctx.fillText(`0${i+1}`,w*(i+.5)/3-34,h*.52);}
     }
   }

@@ -16,15 +16,15 @@ class LibraryArchive:
 
     def save(self, entry):
         if not isinstance(entry, dict) or not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}', str(entry.get('id', ''))):
-            raise ValueError('ID progetto non valido.')
+            raise ValueError('Invalid project ID.')
         project = entry.get('project')
         if not isinstance(project, dict) or project.get('version') != 1 or not isinstance(project.get('screens'), list) or not isinstance(project.get('sources'), list):
-            raise ValueError('Progetto non valido.')
+            raise ValueError('Invalid project.')
         if len(project['screens']) > 200 or not 1 <= len(project['sources']) <= 32:
-            raise ValueError('Dimensioni progetto non valide.')
+            raise ValueError('Invalid project size.')
         canonical = json.dumps({'project': project, 'resolumeBackup': entry.get('resolumeBackup')}, ensure_ascii=False, sort_keys=True, allow_nan=False)
         if len(canonical.encode()) > 4 * 1024 * 1024:
-            raise ValueError('Progetto troppo grande.')
+            raise ValueError('Project is too large.')
         digest = hashlib.sha256(canonical.encode()).hexdigest()
         with self.lock:
             folder = self.directory / entry['id']
@@ -57,5 +57,5 @@ class LibraryArchive:
 
     def read(self, project_id, version):
         if not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}', project_id) or not re.fullmatch(r'[a-f0-9]{64}', version):
-            raise ValueError('Copia non valida.')
+            raise ValueError('Invalid backup.')
         return json.loads((self.directory / project_id / (version + '.json')).read_text())

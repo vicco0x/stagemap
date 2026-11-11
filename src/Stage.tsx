@@ -14,7 +14,7 @@ export default function Stage(props:Props){
   const api=useRef<{rebuild:()=>void;setView:()=>void;focusSelection:()=>void;nudge:(direction:CameraDirection)=>void;navigation:()=>void}|undefined>(undefined);
   useEffect(()=>{
     const el=host.current!;let renderer:THREE.WebGLRenderer;
-    try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch{el.textContent='Il browser non riesce ad avviare la vista 3D. Attiva l’accelerazione grafica.';return;}
+    try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch{el.textContent='Could not start the 3D view. Enable hardware acceleration in your browser.';return;}
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setClearColor('#181b1e');el.appendChild(renderer.domElement);
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     const scene=new THREE.Scene();scene.fog=new THREE.Fog('#181b1e',25,65);
@@ -71,7 +71,7 @@ export default function Stage(props:Props){
     const keyDown=(e:KeyboardEvent)=>{if((e.target as HTMLElement).closest('input,textarea,select,[contenteditable],.modal-backdrop'))return;const focused=el.contains(document.activeElement);if(e.code==='Space'&&(focused||el.matches(':hover'))){e.preventDefault();space=true;navigation();return;}if(!focused||e.metaKey||e.ctrlKey||e.altKey)return;if(keyDirections[e.code]||e.code==='ShiftLeft'||e.code==='ShiftRight'){e.preventDefault();keys.add(e.code);}};
     const keyUp=(e:KeyboardEvent)=>{keys.delete(e.code);if(e.code==='Space'){space=false;navigation();}};
     const blur=()=>{keys.clear();space=false;navigation();};
-    renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','Navigazione del palco 3D');
+    renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','3D stage navigation');
     const focusCanvas=()=>renderer.domElement.focus({preventScroll:true});
     renderer.domElement.addEventListener('pointerdown',focusCanvas,true);window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);window.addEventListener('blur',blur);renderer.domElement.addEventListener('blur',blur);
     api.current={rebuild,setView,focusSelection,nudge,navigation};navigation();rebuild();
@@ -102,5 +102,5 @@ export default function Stage(props:Props){
   useEffect(()=>{api.current?.setView();},[props.view,props.reset]);
   useEffect(()=>{if(props.focus)api.current?.focusSelection();},[props.focus]);
   useEffect(()=>{api.current?.navigation();},[props.navigation]);
-  return <><div className={`stage-canvas ${props.move?'moving':''} ${props.navigation==='pan'?'camera-panning':''}`} ref={host} aria-label="Anteprima tridimensionale del palco"/><div className="camera-navigation" aria-label="Spostamento camera"><button aria-label="Camera a sinistra" title="Sinistra · A" onClick={()=>api.current?.nudge('left')}><ArrowLeft size={13}/></button><button aria-label="Camera a destra" title="Destra · D" onClick={()=>api.current?.nudge('right')}><ArrowRight size={13}/></button><button aria-label="Alza camera" title="Su · E" onClick={()=>api.current?.nudge('up')}><ArrowUp size={13}/></button><button aria-label="Abbassa camera" title="Giù · Q" onClick={()=>api.current?.nudge('down')}><ArrowDown size={13}/></button><button aria-label="Avanza camera" title="Avanti · W" onClick={()=>api.current?.nudge('forward')}><Plus size={13}/></button><button aria-label="Arretra camera" title="Indietro · S" onClick={()=>api.current?.nudge('back')}><Minus size={13}/></button></div></>;
+  return <><div className={`stage-canvas ${props.move?'moving':''} ${props.navigation==='pan'?'camera-panning':''}`} ref={host} aria-label="3D stage preview"/><div className="camera-navigation" aria-label="Camera movement"><button aria-label="Move camera left" title="Left · A" onClick={()=>api.current?.nudge('left')}><ArrowLeft size={13}/></button><button aria-label="Move camera right" title="Right · D" onClick={()=>api.current?.nudge('right')}><ArrowRight size={13}/></button><button aria-label="Move camera up" title="Up · E" onClick={()=>api.current?.nudge('up')}><ArrowUp size={13}/></button><button aria-label="Move camera down" title="Down · Q" onClick={()=>api.current?.nudge('down')}><ArrowDown size={13}/></button><button aria-label="Move camera forward" title="Forward · W" onClick={()=>api.current?.nudge('forward')}><Plus size={13}/></button><button aria-label="Move camera back" title="Back · S" onClick={()=>api.current?.nudge('back')}><Minus size={13}/></button></div></>;
 }

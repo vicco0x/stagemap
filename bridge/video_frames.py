@@ -12,7 +12,7 @@ def preview_rgb(raw: bytes, width: int, height: int, stride: int, fourcc: str) -
     if fourcc == 'BGRX':
         return Image.frombytes('RGB', (width, height), raw, 'raw', 'BGRX', stride)
     if fourcc != 'BGRA':
-        raise ValueError('Formato NDI non convertibile: ' + fourcc)
+        raise ValueError('Unsupported NDI frame format: ' + fourcc)
     rgba = Image.frombytes('RGBA', (width, height), raw, 'raw', 'BGRA', stride)
     image = Image.new('RGB', rgba.size, (0, 0, 0))
     image.paste(rgba, (0, 0), rgba.getchannel('A'))

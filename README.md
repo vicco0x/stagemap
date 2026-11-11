@@ -4,102 +4,100 @@
     <img src="docs/assets/stagemap-light.png" alt="StageMap" width="410">
   </picture>
   <p>
-    <strong>Visualizer 3D per palchi LED su macOS</strong><br>
-    Disponi gli schermi in metri, mappali in pixel e guarda il segnale NDI di Resolume sul palco.
+    <strong>3D LED stage visualizer for macOS</strong><br>
+    Lay out screens in meters, map them in pixels, and preview Resolume over NDI.
   </p>
   <p>
-    <img src="https://img.shields.io/badge/macOS-locale-202327?style=for-the-badge&logo=apple&logoColor=white" alt="macOS locale">
-    <img src="https://img.shields.io/badge/NDI-anteprima-AD3F14?style=for-the-badge" alt="Anteprima NDI">
-    <img src="https://img.shields.io/badge/MCP-stdio-202327?style=for-the-badge" alt="MCP su stdio">
+    <img src="https://img.shields.io/badge/macOS-local-202327?style=for-the-badge&logo=apple&logoColor=white" alt="Local on macOS">
+    <img src="https://img.shields.io/badge/NDI-preview-AD3F14?style=for-the-badge" alt="NDI preview">
+    <img src="https://img.shields.io/badge/MCP-stdio-202327?style=for-the-badge" alt="MCP over stdio">
   </p>
   <p>
-    <a href="#avvio-rapido">Avvio rapido</a> ·
-    <a href="#come-funziona">Come funziona</a> ·
-    <a href="LEGGIMI.md">Guida operativa</a> ·
-    <a href="mcp/LEGGIMI.md">MCP</a>
+    <a href="#quick-start">Quick start</a> ·
+    <a href="#how-it-works">How it works</a> ·
+    <a href="docs/guide.md">User guide</a> ·
+    <a href="mcp/README.md">MCP</a>
   </p>
 </div>
 
-![Palco dimostrativo di StageMap con cinque schermi LED, postazione DJ e mappa dei ritagli della sorgente video](docs/assets/stagemap-preview.png)
+![StageMap editor with the Three Columns demo, its 3D layout, and the source pixel map](docs/assets/stagemap-preview.png)
 
-Tre colonne LED possono essere distanti metri sul palco e occupare tre rettangoli adiacenti nell’uscita di Resolume. In StageMap puoi spostare le colonne nella scena 3D e regolare i ritagli nella mappa dei pixel in modo indipendente. Il pattern integrato permette di provare entrambi i passaggi prima di collegare una sorgente video.
+Three LED columns can stand meters apart on stage while occupying adjacent rectangles in a Resolume output. StageMap lets you edit their physical positions and video crops independently, then preview the result on the stage. Try the built-in test pattern before connecting a live source.
 
 ---
 
-## Avvio rapido
+## Quick start
 
-Su macOS, usa **Node.js 22.12 o successivo** e **Python 3.12** come ambiente di riferimento. Il primo avvio scarica le dipendenze.
+On macOS, use **Node.js 22.12 or newer** and **Python 3.12** as a reference environment. The first launch downloads the dependencies.
 
 ```sh
 git clone https://github.com/vicco0x/stagemap.git
 cd stagemap
-./Avvia\ StageMap.command
+./Start\ StageMap.command
 ```
 
-Il launcher apre [StageMap su questo Mac](http://127.0.0.1:9010/). Puoi avviare e fermare il visualizer anche con un doppio clic su **Avvia StageMap.command** e **Ferma StageMap.command**.
+The launcher opens [StageMap on this Mac](http://127.0.0.1:9010/). You can also double-click **Start StageMap.command** and **Stop StageMap.command** in Finder.
 
-1. **Prova il pattern.** Sposta uno schermo in **Disposizione fisica**, poi seleziona lo stesso schermo nella **Mappa dei pixel** per modificarne il ritaglio.
-2. **Collega Resolume.** Installa il runtime NDI per macOS, attiva l’uscita NDI in Resolume e aggiungila tra le sorgenti di StageMap. Assegna la sorgente agli schermi da visualizzare.
-3. **Importa il mapping.** Salva il preset Advanced Output in Resolume. In StageMap apri **Resolume**, scegli il preset o il file XML e controlla le associazioni prima di applicarle.
-
-[Guida operativa](LEGGIMI.md) · [Documentazione NDI](https://docs.ndi.video/) · [NDI in Resolume](https://resolume.com/support/en/NDI_inputs_and_outputs)
+1. **Open the demo.** Click **Try demo** on the welcome screen. Move a screen in **Physical layout** and edit its crop in the **Pixel map**.
+2. **Connect Resolume.** Install the NDI runtime, enable an NDI output in Resolume, and add the source in StageMap. Assign it to the screens you want to preview.
+3. **Import a mapping.** Save the Advanced Output preset in Resolume. In StageMap, open **Resolume**, choose the preset or XML file, and review the screen assignments before applying it.
 
 ---
 
-## Come funziona
+## How it works
 
-| Area | Cosa puoi fare |
+| Workspace | What you can do |
 | --- | --- |
-| **Disposizione fisica** | Posizionare e orientare schermi in metri, raggrupparli e navigare nella scena 3D. |
-| **Mappa dei pixel** | Assegnare sorgenti e ritagli, ingrandire la mappa e affiancare più ritagli mantenendo la disposizione del palco. |
-| **Cabinet LED** | Definire passo, misure e risoluzione nativa dei pannelli e comporre schermi da cabinet. |
-| **Schermo unico** | Distribuire la stessa immagine su più schermi complanari, tenendo conto degli spazi fisici, e tornare ai ritagli singoli. |
-| **Oggetti 3D** | Inserire parallelepipedi, tavoli, CDJ-3000X e DJM-V10 come riferimenti in scala. |
-| **Progetti** | Creare, duplicare, esportare e recuperare versioni dei palchi. |
-| **MCP** | Leggere e modificare il progetto aperto, acquisire la vista 3D e creare backup tramite un client MCP locale. |
+| **Physical layout** | Place, rotate, group, and align screens in meters. Navigate the stage in 3D. |
+| **Pixel map** | Assign video sources and crops, zoom and pan the map, and pack crops independently of the stage layout. |
+| **LED cabinets** | Define native resolution, dimensions, and pixel pitch. Assemble screens from a cabinet grid. |
+| **Continuous wall** | Map one image across coplanar screens and their gaps. Switch back to individual crops. |
+| **3D objects** | Add boxes, tables, CDJ-3000X players, and DJM-V10 mixers to scale. |
+| **Projects** | Resume a recent stage, create, duplicate, rename, import, or recover a project from disk. |
+| **MCP** | Read or edit the open StageMap project, capture the 3D view, and create a backup through a local MCP client. |
 
-### Da Resolume alla scena
+### From Resolume to the stage
 
 ```mermaid
 flowchart LR
-    A["Resolume Arena"] -->|Segnale NDI| B["Bridge locale"]
-    B -->|Anteprima video| D["Schermi nella scena 3D"]
-    A -->|Preset Advanced Output XML| C["Ritagli nella mappa dei pixel"]
+    A["Resolume Arena"] -->|NDI feed| B["Local bridge"]
+    B -->|Video preview| D["Screens in the 3D scene"]
+    A -->|Advanced Output XML| C["Crops in the pixel map"]
     C --> D
 ```
 
-Per un segnale NDI già mappato, **Output Transformation** determina dove leggere i pixel nel frame ricevuto. StageMap conserva **Input Selection** come riferimento e usa le misure dei cabinet o quelle impostate nel progetto per la geometria 3D. L’importazione legge le slice rettangolari dei preset salvati e segnala le trasformazioni che richiedono verifica. [Advanced Output in Resolume](https://resolume.com/support/en/advanced-output)
+For a mapped NDI output, **Output Transformation** determines where StageMap reads pixels. **Input Selection** is kept as a reference. Cabinet profiles or project dimensions determine the 3D geometry. The importer reads rectangular slices from saved presets and flags transforms that need review. [Resolume Advanced Output](https://resolume.com/support/en/advanced-output)
 
-L’anteprima locale arriva a quattro sorgenti NDI, fino a 1280 px sul lato lungo e 25 fps in JPEG SDR. L’alpha viene composto sul nero. Il runtime NDI si installa separatamente.
+The local preview handles up to four NDI sources. It uses SDR JPEG at up to 1280 px on the longest side and 25 fps, with alpha composited over black. Install the NDI runtime separately. [NDI documentation](https://docs.ndi.video/)
 
 ---
 
-## Progetti e recupero
+## Projects and recovery
 
-StageMap salva il progetto nel browser e conserva copie versionate in `data/project-library/`. Se cambi browser o indirizzo e ritrovi il demo, apri **Progetti → Recupera dal disco** e scegli la versione del tuo palco. **Esporta** crea un file `.stagemap.json` che puoi trasferire e riaprire.
+The welcome screen shows recently used projects and the latest disk backup for projects missing from the current browser. StageMap saves changes in the browser and keeps versioned copies in `data/project-library/`. Use **Disk archive** to choose a specific revision, or **Export** to create a portable `.stagemap.json` file. [User guide](docs/guide.md)
 
-[Guida a salvataggio e recupero](LEGGIMI.md) · [Catalogo degli oggetti 3D](OGGETTI_3D.md)
+![StageMap welcome screen showing the demo, last opened stage, and project library](docs/assets/stagemap-welcome.png)
 
-## Controllo MCP
+## MCP
 
-Il server MCP usa il trasporto **stdio** e controlla il progetto aperto in StageMap. Per registrarlo in Codex da questa cartella, dopo aver installato le dipendenze, esegui:
+With a project open, register the local stdio server in Codex from the repository root.
 
 ```sh
 npm run mcp:register
 ```
 
-La guida MCP descrive strumenti, backup e selezione della scheda da controllare. [Configurazione e comandi MCP](mcp/LEGGIMI.md)
+See the [MCP guide](mcp/README.md) for setup, tool descriptions, tab selection, and backup behavior.
 
 ---
 
-## Sviluppo
+## Development
 
-| Cartella | Responsabilità |
+| Directory | Contents |
 | --- | --- |
-| [`src/`](src/) | Interfaccia React, scena Three.js, mappa dei pixel e modello dei progetti |
-| [`bridge/`](bridge/) | Ricezione NDI, stream MJPEG, import XML e archivio locale |
-| [`mcp/`](mcp/) | Server MCP per StageMap |
-| [`tests/`](tests/) | Test del modello, del bridge e dell’integrazione MCP |
+| [`src/`](src/) | React UI, Three.js scene, pixel map, and project model |
+| [`bridge/`](bridge/) | NDI receiver, MJPEG preview, XML import, and local archive |
+| [`mcp/`](mcp/) | StageMap MCP server |
+| [`tests/`](tests/) | Project, geometry, bridge, and MCP tests |
 
 ```sh
 npm ci
@@ -112,4 +110,4 @@ npm run test:bridge
 npm run test:mcp
 ```
 
-La [CI di GitHub Actions](https://github.com/vicco0x/stagemap/actions/workflows/ci.yml) esegue il build e le tre suite senza una sorgente NDI attiva. Le licenze dei font inclusi sono in [`public/fonts/`](public/fonts/).
+[GitHub Actions](https://github.com/vicco0x/stagemap/actions/workflows/ci.yml) builds the app and runs the three suites without an active NDI source. Font licenses are in [`public/fonts/`](public/fonts/).

@@ -8,14 +8,14 @@ test('cabinet dimensions, native raster and nominal pitch agree independently fr
   assert.equal(panelDimensions(panel).pitchX,3.90625);
   assert.deepEqual(assemblePanels(panel,{profileId:'cab',columns:8,rows:4,rotated:false}),{width:4,height:2,pixelsW:1024,pixelsH:512});
   assert.equal(panelDimensions({...panel,widthMm:0,heightMm:0,pitchMm:3.90625}).widthMm,500);
-  assert.throws(()=>panelDimensions({...panel,pitchMm:2.6}),/non coincidono/);
+  assert.throws(()=>panelDimensions({...panel,pitchMm:2.6}),/disagree/);
   assert.throws(()=>assemblePanels(panel,{profileId:'cab',columns:1.5,rows:2,rotated:false}));
 });
 test('rotated cabinets swap axes, and scaled slices are not rounded into partial cabinets',()=>{
   const rectangular={...panel,pixelsH:256,heightMm:1000};
   assert.deepEqual(assemblePanels(rectangular,{profileId:'cab',columns:2,rows:3,rotated:true}),{width:2,height:1.5,pixelsW:512,pixelsH:384});
   assert.equal(inferAssembly(panel,{w:128.007,h:256.003}).rows,2);
-  assert.throws(()=>inferAssembly(panel,{w:852,h:1080}),/scalata/);
+  assert.throws(()=>inferAssembly(panel,{w:852,h:1080}),/scaled/);
 });
 test('physical import changes only explicitly assigned dimensions and preserves center, orientation, video crop, objects and other screens',()=>{
   const p=initialProject();p.objects=djBooth();p.screens[0].roll=90;p.screens[0].x=17;

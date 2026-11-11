@@ -60,7 +60,7 @@ class NDI:
         try:
             path = next((p for p in paths if p and Path(p).is_file()), None)
             if not path:
-                raise RuntimeError('Runtime NDI non trovato. Installa NDI Tools per Mac e riapri StageMap.')
+                raise RuntimeError('NDI runtime not found. Install NDI Tools for macOS and reopen StageMap.')
             self.lib = C.CDLL(path)
             bind(self.lib, 'initialize', C.c_bool)
             bind(self.lib, 'destroy', None)
@@ -73,11 +73,11 @@ class NDI:
             bind(self.lib, 'recv_free_video_v2', None, C.c_void_p, C.POINTER(VideoFrame))
             bind(self.lib, 'recv_destroy', None, C.c_void_p)
             if not self.lib.NDIlib_initialize():
-                raise RuntimeError('Inizializzazione NDI non riuscita.')
+                raise RuntimeError('Could not initialize NDI.')
             config = FinderConfig(True, None, None)
             self.finder = self.lib.NDIlib_find_create_v2(C.byref(config))
             if not self.finder:
-                raise RuntimeError('Ricerca delle sorgenti NDI non disponibile.')
+                raise RuntimeError('NDI discovery is unavailable.')
             print('NDI:', self.lib.NDIlib_version().decode(), flush=True)
         except (OSError, RuntimeError, AttributeError) as exc:
             self.error = str(exc)
@@ -107,7 +107,7 @@ class NDI:
                 if not match:
                     return None
                 if len(self.receivers) >= 4:
-                    raise RuntimeError('Massimo 4 sorgenti NDI contemporanee in questa versione.')
+                    raise RuntimeError('StageMap supports up to four NDI sources at once.')
                 receiver = Receiver(self.lib, match)
                 self.receivers[name] = receiver
                 receiver.start()
@@ -159,7 +159,7 @@ class Receiver(threading.Thread):
         config = ReceiverConfig(Source(name, url), 0, 100, False, b'StageMap Preview')
         recv = self.lib.NDIlib_recv_create_v3(C.byref(config))
         if not recv:
-            self.error = 'Impossibile aprire il ricevitore NDI.'
+            self.error = 'Could not open the NDI receiver.'
             return
         last_encode = 0
         try:
@@ -178,7 +178,7 @@ class Receiver(threading.Thread):
                         continue
                     fmt = frame.fourcc.to_bytes(4, 'little').decode('ascii', 'replace')
                     if fmt not in ('BGRX', 'BGRA'):
-                        self.error = 'Formato NDI non convertibile: ' + fmt
+                        self.error = 'Unsupported NDI frame format: ' + fmt
                         continue
                     stride = frame.stride or frame.width * 4
                     if stride < frame.width * 4 or stride > 262144:
@@ -259,7 +259,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if path.path.startswith('/api/mcp/'):
             if not self.control.authorized(self.headers.get('Authorization')):
-                self.json({'error': 'Autenticazione MCP richiesta.'}, 401)
+                self.json({'error': 'MCP authentication required.'}, 401)
                 return
             if path.path == '/api/mcp/state':
                 self.json(self.control.status())
@@ -279,7 +279,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.json({'error': str(exc)}, 409)
                 return
             if not receiver:
-                self.json({'error': 'Sorgente NDI non disponibile.'}, 404)
+                self.json({'error': 'NDI source unavailable.'}, 404)
                 return
             try:
                 self.send_response(200)
@@ -319,30 +319,30 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path.startswith('/api/mcp/'):
             if not self.control.authorized(self.headers.get('Authorization')):
-                self.json({'error': 'Autenticazione MCP richiesta.'}, 401)
+                self.json({'error': 'MCP authentication required.'}, 401)
                 return
         elif path in ('/api/live/heartbeat', '/api/resolume/parse', '/api/library/save'):
             origin = self.headers.get('Origin', '')
             allowed_origin = 'http://' + self.headers.get('Host', '')
             dev_origin = os.environ.get('STAGEMAP_DEV_ORIGIN')
             if origin != allowed_origin and (not dev_origin or origin != dev_origin):
-                self.json({'error': 'Origine browser non autorizzata.'}, 403)
+                self.json({'error': 'Browser origin not allowed.'}, 403)
                 return
         else:
             self.send_error(404)
             return
         if self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
-            self.json({'error': 'Usa application/json.'}, 415)
+            self.json({'error': 'Use application/json.'}, 415)
             return
         try:
             length = int(self.headers.get('Content-Length', '0'))
             if not 0 < length <= 8 * 1024 * 1024:
-                self.json({'error': 'Richiesta troppo grande o vuota.'}, 413)
+                self.json({'error': 'Request is too large or empty.'}, 413)
                 return
             self.connection.settimeout(15)
             body = json.loads(self.rfile.read(length))
             if not isinstance(body, dict):
-                raise ValueError('Oggetto JSON richiesto.')
+                raise ValueError('Expected a JSON object.')
             if path == '/api/live/heartbeat':
                 result = self.control.heartbeat(body)
             elif path == '/api/library/save':
@@ -360,9 +360,9 @@ class Handler(SimpleHTTPRequestHandler):
         except ControlError as exc:
             self.json({'error': str(exc)}, exc.status)
         except (ValueError, KeyError, TypeError) as exc:
-            self.json({'error': 'Richiesta non valida: ' + str(exc)}, 400)
+            self.json({'error': 'Invalid request: ' + str(exc)}, 400)
         except OSError:
-            self.json({'error': 'Impossibile salvare lo stato locale.'}, 500)
+            self.json({'error': 'Could not save local state.'}, 500)
 
     def log_message(self, fmt, *args):
         if args and any(str(args[0]).startswith(prefix) for prefix in ('GET /api/sources', 'POST /api/live/heartbeat')):

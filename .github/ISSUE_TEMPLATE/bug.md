@@ -1,14 +1,14 @@
 ---
-name: Segnala un problema
-about: Descrivi un comportamento che riesci a riprodurre
+name: Bug report
+about: Report a problem you can reproduce
 ---
 
-## Comportamento osservato
+## What happened?
 
-## Risultato atteso
+## What did you expect?
 
-## Passaggi per riprodurlo
+## Steps to reproduce
 
-## Ambiente
+## Environment
 
-Versione di StageMap, macOS e browser. Per problemi video, aggiungi la versione di Resolume e il tipo di sorgente NDI.
+Include the StageMap version, macOS version, and browser. For video issues, also include the Resolume version and NDI source type.

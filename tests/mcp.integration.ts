@@ -36,7 +36,7 @@ try{
   const after=await state();assert.equal(after.snapshot.project.screens[0].x,7);assert.equal(after.snapshot.project.screens[0].crop.x,100);assert.deepEqual(after.snapshot.project.screens[1],original.screens[1]);
   const result=JSON.parse((update.content as any[])[0].text);assert.deepEqual(JSON.parse(await readFile(result.backup,'utf8')),original);console.log('PASS MCP mutation is acknowledged and original project backed up');
   const stale=await call('stagemap_update_screens',{expected_revision:before.snapshot.revision,updates:[{id:project.screens[0].id,changes:{x:9}}]});assert.ok(stale.isError);assert.equal(project.screens[0].x,7);console.log('PASS stale revision rejected');
-  const invalid=await call('stagemap_apply_changes',{expected_revision:after.snapshot.revision,operations:[{type:'rename_group',name:'Colonne',new_name:'WALL'},{type:'remove_screens',ids:['missing']}]});assert.ok(invalid.isError);assert.equal(project.screens[0].group,'Colonne');console.log('PASS failed batch makes no partial edits');
+  const invalid=await call('stagemap_apply_changes',{expected_revision:after.snapshot.revision,operations:[{type:'rename_group',name:'Columns',new_name:'WALL'},{type:'remove_screens',ids:['missing']}]});assert.ok(invalid.isError);assert.equal(project.screens[0].group,'Columns');console.log('PASS failed batch makes no partial edits');
   const current=await state();
   const booth=await call('stagemap_add_dj_booth',{expected_revision:current.snapshot.revision});assert.ok(!booth.isError,JSON.stringify(booth));
   const withProps=await state();assert.equal(withProps.snapshot.project.objects.length,4);assert.deepEqual(withProps.snapshot.project.screens,current.snapshot.project.screens);

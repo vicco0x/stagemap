@@ -8,8 +8,8 @@ export type StageObject = {id:string;name:string;kind:ObjectKind;width:number;he
 export type Project = { version: 1; name: string; sources: Source[]; screens: Screen[]; objects?: StageObject[];panelProfiles?:LEDPanel[];wallMappings?:WallMapping[] };
 // W/H/D in meters. Hardware dimensions are the manufacturer's maximum envelope.
 export const objectCatalog:Record<ObjectKind,{name:string;width:number;height:number;depth:number}>={
-  box:{name:'Parallelepipedo',width:2,height:1,depth:.8},
-  table:{name:'Tavolo',width:2,height:1,depth:.8},
+  box:{name:'Box',width:2,height:1,depth:.8},
+  table:{name:'Table',width:2,height:1,depth:.8},
   cdj3000x:{name:'CDJ-3000X',width:.3446,height:.1301,depth:.4904},
   djm_v10:{name:'DJM-V10',width:.4376,height:.1079,depth:.467},
 };
@@ -21,7 +21,7 @@ export function objectHalfHeight(o:StageObject):number {
   return (Math.abs(Math.sin(roll)*Math.cos(pitch))*o.width+Math.abs(Math.cos(roll)*Math.cos(pitch))*o.height+Math.abs(Math.sin(pitch))*o.depth)/2;
 }
 export function djBooth():StageObject[]{
-  const table={...newObject('table'),name:'Tavolo DJ',width:2,height:1,depth:.8,x:0,y:.5,z:3};
+  const table={...newObject('table'),name:'DJ table',width:2,height:1,depth:.8,x:0,y:.5,z:3};
   const cdj1={...newObject('cdj3000x'),name:'CDJ-3000X L',x:-.4261,z:3};
   const mixer={...newObject('djm_v10'),name:'DJM-V10',x:0,z:3};
   const cdj2={...newObject('cdj3000x'),name:'CDJ-3000X R',x:.4261,z:3};
@@ -30,19 +30,19 @@ export function djBooth():StageObject[]{
 export const colors = ['#ff814a', '#52c8ca', '#c5adff', '#e8c76b', '#8fcd91', '#ef8eaa'];
 export const uid = () => crypto.randomUUID();
 export function newScreen(source = 'demo', n = 0): Screen {
-  return {id:uid(),name:`Schermo ${String(n+1).padStart(2,'0')}`,group:'',source,width:2,height:3,pixelsW:640,pixelsH:960,x:n*2.5,y:1.5,z:0,yaw:0,pitch:0,roll:0,crop:{x:0,y:0,w:640,h:960},enabled:true};
+  return {id:uid(),name:`Screen ${String(n+1).padStart(2,'0')}`,group:'',source,width:2,height:3,pixelsW:640,pixelsH:960,x:n*2.5,y:1.5,z:0,yaw:0,pitch:0,roll:0,crop:{x:0,y:0,w:640,h:960},enabled:true};
 }
 export function initialProject(): Project {
-  const screens = [-3.2,0,3.2].map((x,i)=>({...newScreen('demo',i),x,group:'Colonne',crop:{x:i*640,y:60,w:640,h:960}}));
-  return {version:1,name:'Tre colonne · studio',sources:[{id:'demo',name:'Pattern di prova',kind:'demo',width:1920,height:1080}],screens};
+  const screens = [-3.2,0,3.2].map((x,i)=>({...newScreen('demo',i),x,group:'Columns',crop:{x:i*640,y:60,w:640,h:960}}));
+  return {version:1,name:'Three Columns · Studio',sources:[{id:'demo',name:'Test pattern',kind:'demo',width:1920,height:1080}],screens};
 }
 export function renameGroup(project: Project, current: string, requested: string): Project {
   const name=requested.trim();
-  if(!name)throw Error('Inserisci un nome per il gruppo.');
-  if(name.length>60)throw Error('Usa un nome di massimo 60 caratteri.');
-  if(!current||!project.screens.some(s=>s.group===current))throw Error('Il gruppo non esiste più.');
+  if(!name)throw Error('Enter a group name.');
+  if(name.length>60)throw Error('Use a name up to 60 characters long.');
+  if(!current||!project.screens.some(s=>s.group===current))throw Error('The group no longer exists.');
   if(name===current)return project;
-  if(project.screens.some(s=>s.group===name))throw Error('Esiste già un gruppo con questo nome.');
+  if(project.screens.some(s=>s.group===name))throw Error('A group with this name already exists.');
   return {...project,screens:project.screens.map(s=>s.group===current?{...s,group:name}:s)};
 }
 export function clampCrop(c: Screen['crop'], source: Source): Screen['crop'] {
@@ -57,20 +57,20 @@ export function packScreens(screens: Screen[], ids: string[], source: Source): S
 }
 export function parseProject(text: string): Project {
   const p=JSON.parse(text);
-  if(p?.version!==1||typeof p.name!=='string'||!Array.isArray(p.sources)||!Array.isArray(p.screens)||p.sources.length<1||p.sources.length>32||p.screens.length>200)throw Error('Il file non è un progetto StageMap valido.');
+  if(p?.version!==1||typeof p.name!=='string'||!Array.isArray(p.sources)||!Array.isArray(p.screens)||p.sources.length<1||p.sources.length>32||p.screens.length>200)throw Error('This file is not a valid StageMap project.');
   const ids=new Set<string>();
-  for(const s of p.sources){if(typeof s.id!=='string'||ids.has(s.id)||typeof s.name!=='string'||!['demo','ndi'].includes(s.kind)||![s.width,s.height].every(n=>Number.isInteger(n)&&n>0&&n<=16384))throw Error('Sorgente non valida.');ids.add(s.id);}
+  for(const s of p.sources){if(typeof s.id!=='string'||ids.has(s.id)||typeof s.name!=='string'||!['demo','ndi'].includes(s.kind)||![s.width,s.height].every(n=>Number.isInteger(n)&&n>0&&n<=16384))throw Error('Invalid source.');ids.add(s.id);}
   const screenIds=new Set<string>();
-  for(const s of p.screens){if(typeof s.id!=='string'||screenIds.has(s.id)||typeof s.name!=='string'||typeof s.group!=='string'||typeof s.enabled!=='boolean'||!ids.has(s.source)||!['x','y','z','yaw','pitch','roll','width','height','pixelsW','pixelsH'].every(k=>Number.isFinite(s[k])&&Math.abs(s[k])<=100000)||s.width<=0||s.height<=0||s.pixelsW<1||s.pixelsH<1||!s.crop||!['x','y','w','h'].every(k=>Number.isFinite(s.crop[k])))throw Error('Schermo non valido.');screenIds.add(s.id);s.crop=clampCrop(s.crop,p.sources.find((x:Source)=>x.id===s.source));}
-  for(const s of p.screens)if(s.locked!==undefined&&typeof s.locked!=='boolean')throw Error('Blocco schermo non valido.');
-  for(const s of p.screens)if(s.resolume!==undefined){const r=s.resolume;if(!r||!['sliceId','outputId','outputName'].every(k=>typeof r[k]==='string')||typeof r.physicalUnconfigured!=='boolean'||!Number.isFinite(r.outputRotation)||(r.input!==null&&(!r.input||!['x','y','w','h','rotation'].every(k=>Number.isFinite(r.input[k])))))throw Error('Riferimento Resolume non valido.');}
-  if(p.panelProfiles!==undefined){if(!Array.isArray(p.panelProfiles)||p.panelProfiles.length>50||new Set(p.panelProfiles.map((x:LEDPanel)=>x.id)).size!==p.panelProfiles.length)throw Error('Tipi pannelli non validi.');for(const profile of p.panelProfiles)panelDimensions(profile);}
-  for(const screen of p.screens)if(screen.panelAssembly){const profile=p.panelProfiles?.find((x:LEDPanel)=>x.id===screen.panelAssembly.profileId);if(!profile)throw Error('Tipo pannello dello schermo mancante.');assemblePanels(profile,screen.panelAssembly);}
-  if(p.wallMappings!==undefined){if(!Array.isArray(p.wallMappings)||p.wallMappings.length>100)throw Error('Superfici non valide.');for(const w of p.wallMappings)if(typeof w.id!=='string'||typeof w.name!=='string'||typeof w.enabled!=='boolean'||!Array.isArray(w.screenIds)||w.screenIds.some((id:unknown)=>typeof id!=='string')||!ids.has(w.source)||!['stretch','contain','cover'].includes(w.fit)||!w.crop||!['x','y','w','h'].every(k=>Number.isFinite(w.crop[k]))||w.crop.w<=0||w.crop.h<=0)throw Error('Superficie unica non valida.');}
+  for(const s of p.screens){if(typeof s.id!=='string'||screenIds.has(s.id)||typeof s.name!=='string'||typeof s.group!=='string'||typeof s.enabled!=='boolean'||!ids.has(s.source)||!['x','y','z','yaw','pitch','roll','width','height','pixelsW','pixelsH'].every(k=>Number.isFinite(s[k])&&Math.abs(s[k])<=100000)||s.width<=0||s.height<=0||s.pixelsW<1||s.pixelsH<1||!s.crop||!['x','y','w','h'].every(k=>Number.isFinite(s.crop[k])))throw Error('Invalid screen.');screenIds.add(s.id);s.crop=clampCrop(s.crop,p.sources.find((x:Source)=>x.id===s.source));}
+  for(const s of p.screens)if(s.locked!==undefined&&typeof s.locked!=='boolean')throw Error('Invalid screen lock.');
+  for(const s of p.screens)if(s.resolume!==undefined){const r=s.resolume;if(!r||!['sliceId','outputId','outputName'].every(k=>typeof r[k]==='string')||typeof r.physicalUnconfigured!=='boolean'||!Number.isFinite(r.outputRotation)||(r.input!==null&&(!r.input||!['x','y','w','h','rotation'].every(k=>Number.isFinite(r.input[k])))))throw Error('Invalid Resolume reference.');}
+  if(p.panelProfiles!==undefined){if(!Array.isArray(p.panelProfiles)||p.panelProfiles.length>50||new Set(p.panelProfiles.map((x:LEDPanel)=>x.id)).size!==p.panelProfiles.length)throw Error('Invalid cabinet profiles.');for(const profile of p.panelProfiles)panelDimensions(profile);}
+  for(const screen of p.screens)if(screen.panelAssembly){const profile=p.panelProfiles?.find((x:LEDPanel)=>x.id===screen.panelAssembly.profileId);if(!profile)throw Error('The screen cabinet profile is missing.');assemblePanels(profile,screen.panelAssembly);}
+  if(p.wallMappings!==undefined){if(!Array.isArray(p.wallMappings)||p.wallMappings.length>100)throw Error('Invalid wall mappings.');for(const w of p.wallMappings)if(typeof w.id!=='string'||typeof w.name!=='string'||typeof w.enabled!=='boolean'||!Array.isArray(w.screenIds)||w.screenIds.some((id:unknown)=>typeof id!=='string')||!ids.has(w.source)||!['stretch','contain','cover'].includes(w.fit)||!w.crop||!['x','y','w','h'].every(k=>Number.isFinite(w.crop[k]))||w.crop.w<=0||w.crop.h<=0)throw Error('Invalid continuous wall.');}
   if(p.objects!==undefined){
-    if(!Array.isArray(p.objects)||p.objects.length>100)throw Error('Elenco oggetti 3D non valido.');
+    if(!Array.isArray(p.objects)||p.objects.length>100)throw Error('Invalid 3D object list.');
     for(const o of p.objects){
-      if(!o||typeof o.id!=='string'||screenIds.has(o.id)||typeof o.name!=='string'||!Object.hasOwn(objectCatalog,o.kind)||typeof o.enabled!=='boolean'||typeof o.color!=='string'||!/^#[0-9a-f]{6}$/i.test(o.color)||!['x','y','z','yaw','pitch','roll','width','height','depth'].every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<=10000)||o.width<=0||o.height<=0||o.depth<=0)throw Error('Oggetto 3D non valido.');
+      if(!o||typeof o.id!=='string'||screenIds.has(o.id)||typeof o.name!=='string'||!Object.hasOwn(objectCatalog,o.kind)||typeof o.enabled!=='boolean'||typeof o.color!=='string'||!/^#[0-9a-f]{6}$/i.test(o.color)||!['x','y','z','yaw','pitch','roll','width','height','depth'].every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<=10000)||o.width<=0||o.height<=0||o.depth<=0)throw Error('Invalid 3D object.');
       screenIds.add(o.id);
     }
   }

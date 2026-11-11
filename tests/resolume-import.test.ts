@@ -23,9 +23,9 @@ test('new screens are explicit and virtual outputs never become physical screens
 });
 test('rejects duplicate destinations and format mismatches without touching the project',()=>{
   const {p,preset}=fixture(),before=structuredClone(p),rows=prepareRows(p,preset);
-  assert.throws(()=>applyResolumeImport(p,preset,[rows[0],rows[0]],{out:p.sources[0].id}),/stesso schermo/);
-  assert.throws(()=>applyResolumeImport(p,preset,rows,{}),/Scegli la sorgente/);
-  preset.outputs[0].width=3840;assert.throws(()=>applyResolumeImport(p,preset,rows,{out:p.sources[0].id}),/richiede/);assert.deepEqual(p,before);
+  assert.throws(()=>applyResolumeImport(p,preset,[rows[0],rows[0]],{out:p.sources[0].id}),/same screen/);
+  assert.throws(()=>applyResolumeImport(p,preset,rows,{}),/Choose the video source/);
+  preset.outputs[0].width=3840;assert.throws(()=>applyResolumeImport(p,preset,rows,{out:p.sources[0].id}),/requires/);assert.deepEqual(p,before);
 });
 
 test('native Resolume NDI names with Arena prefix are discovered automatically',()=>{

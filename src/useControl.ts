@@ -18,23 +18,23 @@ export function useControl(context:Context){
     function execute(cmd:Command,sent:string,workspaceId:string):Ack{
       const c=latest.current,op=cmd.operation;
       try{
-        if(c.workspaceId!==workspaceId||c.blocked)throw Error('È cambiato il progetto o è aperta una finestra. Rileggi il progetto prima di riprovare.');
-        if(JSON.stringify(c.project)!==sent)throw Error('Il progetto è stato modificato durante la richiesta. Rileggilo prima di riprovare.');
+        if(c.workspaceId!==workspaceId||c.blocked)throw Error('The project changed or a dialog is open. Read the project again before retrying.');
+        if(JSON.stringify(c.project)!==sent)throw Error('The project changed during the request. Read it again before retrying.');
         const editing=document.activeElement?.matches('input,textarea,select,[contenteditable=true]');
-        if(['apply','undo','redo'].includes(op.type)&&(pressed||editing))throw Error('Stai modificando uno schermo o un campo. Riprova dopo aver terminato.');
+        if(['apply','undo','redo'].includes(op.type)&&(pressed||editing))throw Error('Finish editing the screen or field before retrying.');
         if(op.type==='apply'){
           const next=applyOperations(c.project,op.operations);
           // Save before acknowledgement; the result is also one normal undo step.
           c.save(next);
-          c.apply(next);latest.current={...c,project:next};c.toast('Modifica AI applicata · ⌘Z per annullare');
+          c.apply(next);latest.current={...c,project:next};c.toast('AI edit applied · press ⌘Z to undo');
           return {id:cmd.id,result:{applied:true,operation_count:Array.isArray(op.operations)?op.operations.length:0}};
         }
         if(op.type==='undo'||op.type==='redo'){
-          if(op.type==='undo'?!c.canUndo():!c.canRedo())throw Error('Nessuna modifica da '+(op.type==='undo'?'annullare.':'ripetere.'));
+          if(op.type==='undo'?!c.canUndo():!c.canRedo())throw Error('Nothing to '+(op.type==='undo'?'undo.':'redo.'));
           op.type==='undo'?c.undo():c.redo();return {id:cmd.id,result:{applied:true}};
         }
         if(op.type==='view'){
-          if(op.selection)for(const id of op.selection)if(!c.project.screens.some(s=>s.id===id)&&!(c.project.objects??[]).some(o=>o.id===id))throw Error('Elemento da selezionare non trovato.');
+          if(op.selection)for(const id of op.selection)if(!c.project.screens.some(s=>s.id===id)&&!(c.project.objects??[]).some(o=>o.id===id))throw Error('Item to select not found.');
           if(op.view)c.setView(op.view);
           if(op.selection)c.select(op.selection);
           return {id:cmd.id,result:{view:op.view??c.view,selection:op.selection??c.selection}};
@@ -42,10 +42,10 @@ export function useControl(context:Context){
         if(op.type==='capture'){
           let image:string|undefined;
           window.dispatchEvent(new CustomEvent('stagemap:capture',{detail:{resolve:(data:string)=>{image=data;}}}));
-          if(!image)throw Error('Vista 3D non disponibile.');
+          if(!image)throw Error('3D view unavailable.');
           return {id:cmd.id,result:{image,view:c.view}};
         }
-        throw Error('Comando MCP sconosciuto.');
+        throw Error('Unknown MCP command.');
       }catch(error){return{id:cmd.id,error:error instanceof Error?error.message:String(error)};}
     }
     const pulse=async()=>{

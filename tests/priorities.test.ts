@@ -8,7 +8,7 @@ const profile={id:'p',name:'Cabinet',pixelsW:128,pixelsH:128,widthMm:500,heightM
 test('panel assembly survives save/load and changing a profile resizes every linked screen while retaining positions and video',()=>{
   let p=initialProject();p.objects=djBooth();p=updatePanelProfiles(p,[profile]);p=bindPanels(p,p.screens.map(s=>s.id),{profileId:'p',columns:2,rows:4,rotated:false});p=parseProject(JSON.stringify(p));const before=structuredClone(p);
   const next=updatePanelProfiles(p,[{...profile,widthMm:600,heightMm:600}]);
-  for(const [i,s] of next.screens.entries()){assert.equal(s.width,1.2);assert.equal(s.height,2.4);assert.deepEqual(s.crop,before.screens[i].crop);assert.equal(s.x,before.screens[i].x);assert.deepEqual(s.panelAssembly,before.screens[i].panelAssembly);}assert.deepEqual(next.objects,before.objects);assert.throws(()=>updatePanelProfiles(p,[]),/usato/);
+  for(const [i,s] of next.screens.entries()){assert.equal(s.width,1.2);assert.equal(s.height,2.4);assert.deepEqual(s.crop,before.screens[i].crop);assert.equal(s.x,before.screens[i].x);assert.deepEqual(s.panelAssembly,before.screens[i].panelAssembly);}assert.deepEqual(next.objects,before.objects);assert.throws(()=>updatePanelProfiles(p,[]),/is used by/);
   const detached=bindPanels(p,[p.screens[0].id],null);assert.equal(detached.screens[0].panelAssembly,undefined);assert.equal(detached.screens[0].width,1);
 });
 test('alignment uses rotated extents, spacing is constant and locked elements do not move',()=>{
@@ -22,7 +22,7 @@ test('wall UVs include physical gaps, preserve individual crops, and survive rou
   const wall:WallMapping={id:'w',name:'MURO',screenIds:p.screens.map(s=>s.id),source:'demo',crop:{x:0,y:0,w:1920,h:1080},fit:'stretch',enabled:true};
   const r=wallUVs(p,wall),left=r.uv.get(p.screens[0].id)!,right=r.uv.get(p.screens[1].id)!;
   assert.equal(r.width,3);assert.ok(Math.abs(left[2]-1/3)<1e-9);assert.ok(Math.abs(right[0]-2/3)<1e-9);assert.deepEqual(p,before);assert.deepEqual(parseProject(JSON.stringify({...p,wallMappings:[wall]})).wallMappings,[wall]);
-  p.screens[1].z=1;assert.throws(()=>wallUVs(p,wall),/piano/);
+  p.screens[1].z=1;assert.throws(()=>wallUVs(p,wall),/same plane/);
 });
 test('wall mapping can be disabled without changing single screen crops or sources',()=>{
   const p=initialProject(),before=structuredClone(p),wall:WallMapping={id:'w',name:'MURO',screenIds:p.screens.map(s=>s.id),source:'demo',crop:{x:0,y:0,w:1920,h:1080},fit:'contain',enabled:false};

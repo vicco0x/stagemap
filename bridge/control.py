@@ -26,11 +26,11 @@ def revision(project):
 
 def validate_snapshot(project):
     if not isinstance(project, dict) or project.get('version') != 1:
-        raise ControlError('Progetto non valido.', 400)
+        raise ControlError('Invalid project.', 400)
     if not isinstance(project.get('sources'), list) or not isinstance(project.get('screens'), list):
-        raise ControlError('Progetto non valido.', 400)
+        raise ControlError('Invalid project.', 400)
     if not (1 <= len(project['sources']) <= 32) or len(project['screens']) > 200:
-        raise ControlError('Dimensioni progetto non valide.', 400)
+        raise ControlError('Invalid project size.', 400)
     json.dumps(project, allow_nan=False)
 
 
@@ -93,7 +93,7 @@ class ControlHub:
 
     def _backup(self):
         if not self.snapshot:
-            raise ControlError('Nessun progetto ricevuto dal browser.')
+            raise ControlError('No project received from the browser.')
         folder = self.directory / 'backups'
         folder.mkdir(exist_ok=True, mode=0o700)
         path = folder / (time.strftime('%Y%m%d-%H%M%S') + '-' + uuid.uuid4().hex[:8] + '.stagemap.json')
@@ -104,10 +104,10 @@ class ControlHub:
         with self.condition:
             client = body.get('client_id')
             if not isinstance(client, str) or not (1 <= len(client) <= 128):
-                raise ControlError('Sessione browser non valida.', 400)
+                raise ControlError('Invalid browser session.', 400)
             if not self.active or (not self._live() and self.pending is None) or body.get('claim') is True:
                 if self.pending and self.pending['client_id'] != client:
-                    self.pending['error'] = 'La scheda collegata è cambiata. Rileggi il progetto.'
+                    self.pending['error'] = 'The connected tab changed. Read the project again.'
                     self.pending['done'] = True
                 self.active = client
             if client != self.active:
@@ -129,11 +129,11 @@ class ControlHub:
                         'acknowledged': ack.get('id') if isinstance(ack, dict) else None}
             if cmd and not cmd['done']:
                 if time.monotonic() > cmd['deadline']:
-                    cmd['error'] = 'Comando scaduto prima della consegna; non eseguito.'
+                    cmd['error'] = 'Command expired before delivery and was not executed.'
                     cmd['done'] = True
                     self.condition.notify_all()
                 elif not cmd['delivered'] and cmd['expected_revision'] != self.snapshot['revision']:
-                    cmd['error'] = 'Il progetto è cambiato. Rileggilo prima di modificarlo.'
+                    cmd['error'] = 'The project changed. Read it again before editing.'
                     cmd['done'] = True
                     self.condition.notify_all()
                 else:
@@ -155,22 +155,22 @@ class ControlHub:
         with self.condition:
             self.agent_seen = time.monotonic()
             if not self._live():
-                raise ControlError('Apri StageMap nel browser e attendi il collegamento MCP.')
+                raise ControlError('Open a project in StageMap and wait for the MCP connection.')
             return {'path': self._backup(), 'revision': self.snapshot['revision']}
 
     def command(self, body, timeout=8):
         with self.condition:
             self.agent_seen = time.monotonic()
             if not self._live():
-                raise ControlError('Il browser StageMap non è collegato. Aprilo e riprova.')
+                raise ControlError('No StageMap editor is connected. Open a project and retry.')
             if self.pending:
-                raise ControlError('Un altro comando è ancora in corso. Rileggi lo stato prima di riprovare.')
+                raise ControlError('Another command is in progress. Read the state before retrying.')
             expected = body.get('expected_revision')
             if expected != self.snapshot['revision']:
-                raise ControlError('Revisione superata: rileggi il progetto prima di modificarlo.')
+                raise ControlError('Stale revision. Read the project again before editing.')
             op = body.get('operation')
             if not isinstance(op, dict) or op.get('type') not in ('apply', 'view', 'capture', 'undo', 'redo'):
-                raise ControlError('Operazione sconosciuta.', 400)
+                raise ControlError('Unknown operation.', 400)
             backup = self._backup() if op['type'] in ('apply', 'undo', 'redo') else None
             cmd = {'id': uuid.uuid4().hex, 'operation': op, 'expected_revision': expected,
                    'client_id': self.active, 'deadline': time.monotonic() + timeout,
@@ -180,8 +180,8 @@ class ControlHub:
                 self.condition.wait_for(lambda: cmd['done'], timeout=timeout)
                 if not cmd['done']:
                     if cmd['delivered']:
-                        raise ControlError('Conferma browser non ricevuta: esito incerto. Rileggi il progetto prima di ripetere il comando.', 504)
-                    raise ControlError('Comando scaduto senza essere consegnato: nessuna modifica eseguita.', 504)
+                        raise ControlError('No browser acknowledgment. Read the project again to check the outcome before retrying.', 504)
+                    raise ControlError('Command expired before delivery. No edits were made.', 504)
                 if cmd.get('error'):
                     raise ControlError(cmd['error'])
                 self.last_command = {'id': cmd['id'], 'type': op['type'], 'at': time.time(), 'ok': True}

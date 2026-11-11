@@ -35,25 +35,25 @@ def list_presets():
                           'size': stat.st_size, 'active': file.name == active})
     items.sort(key=lambda x: (not x['active'], -x['modified_at'], x['name']))
     return {'presets': items, 'active_preset': active or None, 'folder': str(folder),
-            'note': 'Preset salvati sul Mac. Salva in Resolume per includere le ultime modifiche.'}
+            'note': 'Saved presets on this Mac. Save in Resolume to include your latest changes.'}
 
 
 def load_preset(filename):
     if not isinstance(filename, str) or Path(filename).name != filename or not filename.endswith('.xml'):
-        raise ValueError('Nome preset non valido.')
+        raise ValueError('Invalid preset name.')
     folder = preset_folder().resolve()
     path = (folder / filename).resolve()
     if path.parent != folder or not path.is_file():
-        raise ValueError('Preset non trovato nella cartella Advanced Output.')
+        raise ValueError('Preset not found in the Advanced Output folder.')
     if path.stat().st_size > MAX_XML:
-        raise ValueError('Il preset supera 2 MB.')
+        raise ValueError('The preset exceeds 2 MB.')
     return parse_preset(path.read_text(encoding='utf-8-sig'), filename)
 
 
 def number(value, default=0):
     n = float(default if value is None else value)
     if not math.isfinite(n) or abs(n) > 1000000:
-        raise ValueError('Coordinate XML non valide.')
+        raise ValueError('Invalid XML coordinates.')
     return n
 
 
@@ -75,16 +75,16 @@ def rectangle(node):
 
 def parse_preset(xml, filename='Advanced Output.xml'):
     if not isinstance(xml, str) or len(xml.encode()) > MAX_XML:
-        raise ValueError('XML vuoto o troppo grande (massimo 2 MB).')
+        raise ValueError('XML is empty or exceeds 2 MB.')
     if '<!DOCTYPE' in xml.upper() or '<!ENTITY' in xml.upper():
-        raise ValueError('Il file non deve contenere DTD o entità esterne.')
+        raise ValueError('DTD declarations and external entities are unsupported.')
     try:
         root = ET.fromstring(xml)
     except ET.ParseError as exc:
-        raise ValueError('XML non valido.') from exc
+        raise ValueError('Invalid XML.') from exc
     setup = root if root.tag == 'ScreenSetup' else root.find('ScreenSetup')
     if setup is None or setup.find('screens') is None:
-        raise ValueError('Il file non è un preset Advanced Output di Resolume.')
+        raise ValueError('This file is not a Resolume Advanced Output preset.')
     comp = setup.find('CurrentCompositionTextureSize')
     outputs, warnings = [], []
     for i, screen in enumerate(setup.findall('./screens/Screen')):
@@ -94,7 +94,7 @@ def parse_preset(xml, filename='Advanced Output.xml'):
         width = round(number(device.get('width') if device is not None else None, 1920))
         height = round(number(device.get('height') if device is not None else None, 1080))
         if not (1 <= width <= 16384 and 1 <= height <= 16384):
-            raise ValueError('Dimensioni di uscita non supportate.')
+            raise ValueError('Unsupported output dimensions.')
         slices = []
         for j, layer in enumerate(screen.findall('./layers/*')):
             common = layer.find("./Params[@name='Common']/*[@name='Name']")
@@ -102,7 +102,7 @@ def parse_preset(xml, filename='Advanced Output.xml'):
             lname = common.get('value', '') if common is not None else ''
             out, inp = rectangle(layer.find('OutputRect')), rectangle(layer.find('InputRect'))
             supported = layer.tag == 'Slice' and out is not None and out['axis_aligned']
-            reason = '' if supported else 'Geometria non rettangolare: richiede verifica manuale.'
+            reason = '' if supported else 'Non-rectangular geometry requires manual review.'
             if supported:
                 warp = layer.find('./Warper/BezierWarper')
                 vertices = warp.findall('./vertices/v') if warp is not None else []
@@ -112,13 +112,13 @@ def parse_preset(xml, filename='Advanced Output.xml'):
                     # Resolume stores rows following the OutputRect corner order.
                     corners = out['points']
                     if cw < 2 or ch < 2 or len(points) != cw * ch:
-                        reason = 'Warper non riconosciuto: importato solo il rettangolo di uscita.'
+                        reason = 'Unrecognized warper. Imported the output rectangle only.'
                     else:
                         for index, point in enumerate(points):
                             u, v = (index % cw) / (cw - 1), (index // cw) / (ch - 1)
                             expected = {axis: (1-v)*((1-u)*corners[0][axis]+u*corners[1][axis])+v*((1-u)*corners[3][axis]+u*corners[2][axis]) for axis in ('x', 'y')}
                             if any(abs(point[axis]-expected[axis]) > .1 for axis in ('x', 'y')):
-                                reason = 'Warper deformato: importato solo il rettangolo di uscita, non la deformazione.'
+                                reason = 'Warped slice. Imported the output rectangle without its deformation.'
                                 break
             if reason:
                 warnings.append(f'{name} / {lname or j + 1}: {reason}')
@@ -129,9 +129,9 @@ def parse_preset(xml, filename='Advanced Output.xml'):
                         'ndi_name': device.get('name', name) if device is not None else name,
                         'width': width, 'height': height, 'slices': slices})
     if not outputs:
-        raise ValueError('Il preset non contiene schermi.')
+        raise ValueError('The preset has no screens.')
     if len(outputs) > 32 or sum(len(o['slices']) for o in outputs) > 1000:
-        raise ValueError('Preset troppo grande per questa versione.')
+        raise ValueError('The preset exceeds the supported size.')
     return {'name': root.get('name') or Path(filename).stem, 'filename': filename,
             'composition': {'width': round(number(comp.get('width'), 1920)), 'height': round(number(comp.get('height'), 1080))} if comp is not None else None,
             'outputs': outputs, 'warnings': warnings}

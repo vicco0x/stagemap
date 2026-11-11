@@ -1,10 +1,10 @@
 ---
-name: Proponi una modifica
-about: Descrivi un'esigenza del tuo flusso di lavoro
+name: Feature request
+about: Describe a workflow you want StageMap to support
 ---
 
-## Cosa vuoi fare in StageMap?
+## What do you want to do?
 
-## In quale fase del lavoro ti serve?
+## Where does this fit in your workflow?
 
-## Come dovrebbe comportarsi?
+## How should it work?
