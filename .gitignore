@@ -1,0 +1,17 @@
+node_modules/
+.venv/
+dist/
+data/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
+mcp-token
+*.log
+*.stagemap.json
+*.avc
+playwright-report/
+test-results/
+coverage/

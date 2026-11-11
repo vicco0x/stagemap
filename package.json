@@ -1,0 +1,35 @@
+{
+  "name": "stagemap",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && tsc -p tsconfig.mcp.json && vite build",
+    "test": "tsx --test tests/*.test.ts",
+    "start": ".venv/bin/python bridge/server.py --web dist",
+    "mcp": "tsx mcp/server.ts",
+    "test:bridge": ".venv/bin/python -m unittest discover -s tests -p test_*.py",
+    "test:mcp": "tsx tests/mcp.integration.ts",
+    "mcp:register": "node mcp/register.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.180.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.180.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.2.0"
+  }
+}
